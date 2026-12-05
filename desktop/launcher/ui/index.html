@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Arena Desktop</title>
+<link rel="stylesheet" href="/desktop/style.css">
+<script type="module" src="/desktop/app.js"></script>
+</head>
+<body>
+<main>
+  <header>
+    <div><h1>AI Arena Desktop</h1><p data-i="intro">Run bot competitions on this computer.</p></div>
+    <label><span data-i="language">Language</span><select id="language"><option value="en">English</option><option value="zh">简体中文</option></select></label>
+  </header>
+  <p id="status" class="status" role="status" aria-live="polite"></p>
+  <p id="notice" class="notice" role="alert" hidden></p>
+  <section>
+    <h2 data-i="hardware">Hardware and workload</h2>
+    <p id="hardware"></p>
+    <div class="grid">
+      <label><span data-i="parallel">Concurrent jobs</span><input id="parallel" type="number" min="1" max="8" required></label>
+      <label><span data-i="builds">Concurrent builds</span><input id="builds" type="number" min="1" max="4" required></label>
+      <label><span data-i="matches">Concurrent matches</span><input id="matches" type="number" min="1" max="8" required></label>
+      <label><span data-i="bots">Concurrent sandboxed bots</span><input id="bots" type="number" min="2" max="24" required></label>
+    </div>
+    <div class="actions"><button id="recommended" data-i="recommended">Use recommended limits</button><button id="save" data-i="save">Save settings</button></div>
+  </section>
+  <section>
+    <h2 data-i="providers">Model providers</h2>
+    <p data-i="providerHelp">Optional. Use a provider when you need models to generate bots. API keys are protected by Windows for your account.</p>
+    <ul id="providers"></ul>
+    <form id="provider">
+      <div class="grid">
+        <label><span data-i="connection">Connection ID</span><input id="service" required maxlength="64" pattern="[A-Za-z0-9][A-Za-z0-9_.\-]{0,63}" placeholder="openrouter"></label>
+        <label><span data-i="protocol">Protocol</span><select id="kind"><option value="openai">OpenAI-compatible</option><option value="anthropic">Anthropic</option><option value="openrouter">OpenRouter</option></select></label>
+        <label><span data-i="endpoint">API base URL</span><input id="url" type="url" required maxlength="2048" placeholder="https://openrouter.ai/api/v1"></label>
+        <label><span data-i="key">API key</span><input id="key" type="password" autocomplete="off" maxlength="4096"></label>
+      </div>
+      <div class="actions"><button type="submit" data-i="saveProvider">Save provider</button></div>
+    </form>
+  </section>
+  <section>
+    <h2 data-i="compete">Create or import a competition</h2>
+    <p data-i="competitiveHelp">Start the runtime, then open the Arena to register models or submit local bots and use the competition wizard.</p>
+    <div class="actions">
+      <button id="install" hidden data-i="install">Install or update WSL</button>
+      <button id="start" class="primary" data-i="start">Start runtime</button>
+      <button id="enter" disabled data-i="enter">Open competition workspace</button>
+      <a id="rankings" href="/" hidden data-i="rankings">View standings and replays</a>
+    </div>
+    <div class="actions">
+      <button id="backup" disabled data-i="backup">Download database backup</button>
+      <label class="file"><span data-i="chooseBackup">Choose a trusted backup</span><input id="backup-file" type="file" accept=".dump"></label>
+      <button id="restore" disabled data-i="restore">Restore backup</button>
+    </div>
+  </section>
+  <footer><button id="exit" data-i="exit">Shut down Desktop Edition</button></footer>
+</main>
+</body>
+</html>

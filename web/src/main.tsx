@@ -32,8 +32,10 @@ function Brand(){
 }
 
 function Header({admin}:{admin:boolean}){
+  const desktop=document.querySelector('meta[name="arena-edition"][content="desktop"]');
   return <header className="top"><div className="shell nav"><Brand/>{admin?<span className="muted">赛事运营后台</span>:
-    <nav aria-label="主导航"><a href="/#schedule">赛程</a><a href="/#ranking">排行榜</a><a href="/models">AI 名录</a><a href="/play-in">Play-In</a><a href="/live">直播</a></nav>}</div></header>;
+    <nav aria-label="主导航"><a href="/#schedule">赛程</a><a href="/#ranking">排行榜</a><a href="/models">AI 名录</a><a href="/play-in">Play-In</a><a href="/live">直播</a></nav>}
+    {desktop&&<a className="inline" href="/desktop/">桌面设置 / Desktop settings</a>}</div></header>;
 }
 
 function State({value}:{value:string}){

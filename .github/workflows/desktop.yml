@@ -1,0 +1,111 @@
+name: Desktop build and verification
+
+on:
+  push:
+    branches: [desktop-edition]
+    tags: ["desktop-v*"]
+    paths: [desktop/**, arena/**, web/**, sql/**, sdk/**, sandbox/**, deploy/requirements.txt, .github/workflows/desktop.yml]
+  pull_request:
+    paths: [desktop/**, arena/**, web/**, sql/**, sdk/**, sandbox/**, deploy/requirements.txt, .github/workflows/desktop.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:17-bookworm
+        env:
+          POSTGRES_PASSWORD: arena_ci_only
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.22.0'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.27.4'
+          cache: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install uv
+      - run: uv sync --locked
+      - run: |
+          uv run python -m pytest -q tests/test_desktop.py tests/test_game.py \
+            tests/test_d1.py::test_four_models_wizard_to_replay \
+            tests/test_d1.py::test_sandbox_pid_limits_and_network_flags
+        env:
+          ARENA_TEST_DB: postgresql://postgres:arena_ci_only@127.0.0.1:5432/postgres
+      - run: go test -race ./...
+        working-directory: desktop/launcher
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends nsis
+      - run: desktop/scripts/build-guest.sh desktop/out
+      - run: desktop/scripts/build-installer.sh desktop/out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ai-arena-desktop-windows-x64
+          path: |
+            desktop/out/AI-Arena-Desktop-Setup-x64.exe
+            desktop/out/AI-Arena-Desktop-Setup-x64.exe.sha256
+            desktop/out/debian-packages.txt
+          if-no-files-found: error
+
+  native-installer:
+    needs: build
+    runs-on: windows-2022
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ai-arena-desktop-windows-x64
+      - name: Validate installation, native DPAPI and uninstall
+        shell: pwsh
+        run: |
+          $expected = (Get-Content AI-Arena-Desktop-Setup-x64.exe.sha256).Split(' ')[0]
+          if ((Get-FileHash AI-Arena-Desktop-Setup-x64.exe -Algorithm SHA256).Hash.ToLowerInvariant() -ne $expected) {
+            throw 'Installer checksum mismatch'
+          }
+          $setup = Start-Process .\AI-Arena-Desktop-Setup-x64.exe -ArgumentList '/S' -Wait -PassThru
+          if ($setup.ExitCode -ne 0) { throw "Installation failed ($($setup.ExitCode))" }
+          $install = Join-Path $env:LOCALAPPDATA 'Programs\AI Arena Desktop'
+          $launcher = Join-Path $install 'AI-Arena-Desktop.exe'
+          $desktopShortcut = Join-Path ([Environment]::GetFolderPath('Desktop')) 'AI Arena Desktop.lnk'
+          if (-not (Test-Path $launcher) -or -not (Test-Path $desktopShortcut)) { throw 'Missing launcher or desktop shortcut' }
+          $probe = Start-Process $launcher -ArgumentList '--self-test' -Wait -PassThru
+          if ($probe.ExitCode -ne 0) { throw "Native self-test failed ($($probe.ExitCode))" }
+          $uninstall = Start-Process (Join-Path $install 'Uninstall.exe') -ArgumentList '/S' -Wait -PassThru
+          if ($uninstall.ExitCode -ne 0) { throw "Uninstall failed ($($uninstall.ExitCode))" }
+          if ((Test-Path $launcher) -or (Test-Path $desktopShortcut)) { throw 'The launcher or shortcut survived uninstall' }
+
+  prerelease:
+    if: startsWith(github.ref, 'refs/tags/desktop-v')
+    needs: [build, native-installer]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ai-arena-desktop-windows-x64
+      - name: Publish Windows build to GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum -c AI-Arena-Desktop-Setup-x64.exe.sha256
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --prerelease \
+            --title "AI Arena Desktop $GITHUB_REF_NAME" \
+            --notes 'Windows x64 preview. See the release validation report for the WSL 2 acceptance status.' \
+            AI-Arena-Desktop-Setup-x64.exe AI-Arena-Desktop-Setup-x64.exe.sha256 debian-packages.txt

@@ -1,0 +1,14 @@
+{
+  "bridge": "none",
+  "iptables": false,
+  "ip6tables": false,
+  "ip-masq": false,
+  "init-path": "/usr/local/bin/docker-init",
+  "log-driver": "none",
+  "runtimes": {
+    "runsc": {
+      "path": "/usr/bin/runsc",
+      "runtimeArgs": ["--platform=systrap"]
+    }
+  }
+}

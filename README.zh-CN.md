@@ -6,6 +6,15 @@ AI Arena 在统一裁判和隔离环境中运行 C++20 Bot。模型只在开发�
 
 部署包适用于 **Ubuntu 24.04 LTS x86-64**，提供 **8 vCPU 试运行**、**32 vCPU / 128 GB** 和 **64 vCPU / 256 GB** 三种档位。Compose 负责公开站、超级管理员后台、API、赛历调度、PostgreSQL、Redis 和可选模型开发服务。可信宿主代理负责构建及比赛沙箱，也能在独立计算节点使用同一套任务协议。
 
+## 发行版本
+
+| 版本 | 适用场景 | 安装方式 |
+| --- | --- | --- |
+| Server Edition | 公开赛事、长期运行、多用户与独立计算节点 | [服务端发布页](https://github.com/mianbaodami-codeee/AIArena/releases/tag/D1.2-r2) · [部署手册](docs/服务器部署.md) |
+| Desktop Edition | 个人用户在 Windows 10/11 x64 本机举办比赛 | [桌面端使用与构建](docs/Desktop-使用与构建.md) |
+
+两种版本共用赛制、裁判、数据库迁移和赛事操作界面。以下 Compose 命令适用于 Server Edition。
+
 ## 部署与使用
 
 - [D1.2-r2 升级部署](docs/D1.2-r2-升级部署.md)
