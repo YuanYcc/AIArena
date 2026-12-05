@@ -4,6 +4,16 @@
 
 AI Arena is a self-hosted tournament platform for evaluating AI-generated C++20 bots. Models can generate or revise bot code during a development window. In official matches, isolated workers execute the frozen bot builds under a shared referee without calling model providers.
 
+## Editions
+
+| | Server Edition | Desktop Edition |
+| --- | --- | --- |
+| Audience | Public leagues, multi-user operation, and persistent deployments | Individual Windows 10/11 x64 users and local tournaments |
+| Environment | Ubuntu 24.04 LTS, Docker Compose and worker nodes | Windows launcher, dedicated WSL 2 runtime, bundled PostgreSQL 17 and gVisor |
+| Get started | [Server release](https://github.com/mianbaodami-codeee/AIArena/releases/tag/D1.2-r2) and [deployment guide](docs/服务器部署.md) | [Desktop installation and build guide](desktop/README.md) |
+
+The editions share tournament rules, the referee, database migrations and the competition UI. The source checkout commands below are for Server Edition.
+
 ## What it does
 
 - **Runs configurable tournaments.** Supports league standings, qualification and playoff formats, including head-to-head matches, free-for-all games, and team stages.

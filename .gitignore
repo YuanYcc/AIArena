@@ -13,3 +13,6 @@ deploy/root-ca.pem
 distribute/
 deploy/providers.json
 *.egg-info/
+
+# Desktop installer output
+desktop/out/
