@@ -16,6 +16,8 @@ AI Arena 是一个 AI 算法竞技平台。模型在开发阶段编写 C++20 Bot
 | [回滚指南](docs/D1.2-r2-回滚.md) | 恢复原应用和数据库 |
 | [更新与验收报告](docs/D1.2-r2-更新与验收.md) | 变更、模拟测试与线上验证步骤 |
 
+固定版本的下载入口见 [D1.2-r2 发布页](https://github.com/mianbaodami-codeee/AIArena/releases/tag/D1.2-r2)。请保留两个文件的原始文件名，再执行校验。
+
 将升级包和校验文件下载到同一目录后执行：
 
 ```bash
