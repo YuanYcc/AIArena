@@ -1,0 +1,23 @@
+[Unit]
+Description=AI Arena 隔离计算节点
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=arena-runner
+SupplementaryGroups=docker
+EnvironmentFile=/etc/ai-arena/worker.env
+WorkingDirectory=/opt/ai-arena
+ExecStart=/opt/ai-arena/.worker-venv/bin/python -m arena.worker
+Restart=on-failure
+RestartSec=8
+TimeoutStopSec=30
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/tmp
+PrivateDevices=true
+
+[Install]
+WantedBy=multi-user.target

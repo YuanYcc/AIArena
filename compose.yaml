@@ -1,0 +1,118 @@
+name: ai-arena
+x-app: &app
+  image: ai-arena-api:local
+  build:
+    context: .
+    dockerfile: deploy/api.Dockerfile
+  restart: unless-stopped
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  environment:
+    ARENA_DATABASE_URL: postgresql://arena:${ARENA_POSTGRES_PASSWORD:?运行 deploy/configure.sh}@db:5432/arena
+    ARENA_REDIS_URL: redis://redis:6379/0
+    ARENA_ADMIN_ORIGIN: ${ARENA_ADMIN_ORIGIN:-http://localhost:8090}
+    ARENA_RULE_APPROVAL: ${ARENA_RULE_APPROVAL:-single}
+    ARENA_SEED_KEY: ${ARENA_SEED_KEY:?运行 deploy/configure.sh}
+  depends_on:
+    db:
+      condition: service_healthy
+
+services:
+  db:
+    image: postgres:17-bookworm@sha256:1eff563f6c868b9b433566e9f3cf6e5c79fbd3b95bf70ec7277d376cdbfc50d7
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: arena
+      POSTGRES_DB: arena
+      POSTGRES_PASSWORD: ${ARENA_POSTGRES_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    shm_size: 256mb
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U arena -d arena']
+      interval: 5s
+      timeout: 4s
+      retries: 15
+    networks: [backend]
+  redis:
+    image: redis:7.4-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
+    restart: unless-stopped
+    command: [redis-server, --save, '', --appendonly, 'no', --maxmemory, 96mb, --maxmemory-policy, allkeys-lru]
+    networks: [backend]
+  api:
+    <<: *app
+    ports:
+      - '127.0.0.1:${ARENA_API_PORT:-8787}:8080'
+    networks: [edge,backend]
+    healthcheck:
+      test: [CMD, python, -c, 'import urllib.request as r; r.urlopen("http://127.0.0.1:8080/healthz", timeout=3).close()']
+      interval: 5s
+      timeout: 4s
+      retries: 15
+  scheduler:
+    <<: *app
+    command: [python, -m, arena.scheduler]
+    networks: [backend]
+  generation:
+    <<: *app
+    profiles: [agents]
+    command: [python, -m, arena.generation]
+    environment:
+      ARENA_DATABASE_URL: postgresql://arena:${ARENA_POSTGRES_PASSWORD}@db:5432/arena
+      ARENA_PROVIDERS_FILE: /run/arena/providers.json
+      ARENA_AGENT_CONCURRENCY: ${ARENA_AGENT_CONCURRENCY:-15}
+    volumes:
+      - type: bind
+        source: ${ARENA_PROVIDERS_PATH:-./deploy/providers.json}
+        target: /run/arena/providers.json
+        read_only: true
+        bind:
+          create_host_path: false
+    networks: [backend,egress]
+  gateway:
+    image: ai-arena-web:local
+    build:
+      context: .
+      dockerfile: deploy/web.Dockerfile
+    restart: unless-stopped
+    environment:
+      HTTP_PROXY: ""
+      HTTPS_PROXY: ""
+      ALL_PROXY: ""
+      http_proxy: ""
+      https_proxy: ""
+      all_proxy: ""
+      NO_PROXY: api,localhost,127.0.0.1
+      no_proxy: api,localhost,127.0.0.1
+      ARENA_PUBLIC_SITE: ${ARENA_PUBLIC_SITE:-http://localhost}
+      ARENA_ADMIN_SITE: ${ARENA_ADMIN_SITE:-http://localhost:8090}
+      ARENA_ADMIN_ORIGIN: ${ARENA_ADMIN_ORIGIN:-http://localhost:8090}
+      ARENA_TLS_EMAIL: ${ARENA_TLS_EMAIL:-ops@example.invalid}
+    ports:
+      - '${ARENA_HTTP_BIND:-0.0.0.0}:${ARENA_HTTP_PORT:-80}:80'
+      - '${ARENA_HTTP_BIND:-0.0.0.0}:${ARENA_HTTPS_PORT:-443}:443'
+      - '127.0.0.1:${ARENA_ADMIN_DEV_PORT:-8090}:8090'
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      api:
+        condition: service_healthy
+    networks: [edge]
+  sandbox-image:
+    image: ${ARENA_SANDBOX_IMAGE:-arena-sandbox:24.04}
+    profiles: [images]
+    build:
+      context: .
+      dockerfile: sandbox/Dockerfile
+networks:
+  backend:
+    internal: true
+  edge: {}
+  egress: {}
+volumes:
+  pgdata:
+  caddy_data:
+  caddy_config:

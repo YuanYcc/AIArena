@@ -1,0 +1,19 @@
+# 通过附加 Compose 文件，仅 API 与编程服务可以访问私有执行器。
+x-codex: &codex
+  group_add: ["${ARENA_CODEX_GID:?请读取私有 Codex 安装手册}"]
+  volumes:
+    - type: bind
+      source: /run/arena-codex
+      target: /run/arena-codex
+      read_only: true
+      bind:
+        create_host_path: false
+services:
+  api:
+    <<: *codex
+    environment:
+      ARENA_CODEX_SOCKET: /run/arena-codex/control.sock
+  generation:
+    <<: *codex
+    environment:
+      ARENA_CODEX_SOCKET: /run/arena-codex/control.sock
