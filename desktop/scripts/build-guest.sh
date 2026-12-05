@@ -37,13 +37,13 @@ else
 fi
 find "$stage" -type d -name __pycache__ -prune -exec rm -rf '{}' +
 if [[ "${ARENA_BUILD_IN_MEMORY:-0}" == 1 ]]; then
-  desktop/scripts/export-guest-in-memory.sh "$stage" | gzip -n -1 > "$output/rootfs.tar.gz.part"
+  desktop/scripts/export-guest-in-memory.sh "$stage" | gzip -n -6 > "$output/rootfs.tar.gz.part"
   tar -xOzf "$output/rootfs.tar.gz.part" ./opt/ai-arena/runtime/debian-packages.txt > "$output/debian-packages.txt"
 else
   docker build --platform linux/amd64 -t "$image" -f "$stage/desktop/guest/Dockerfile" "$stage"
   cid="$(docker create "$image")"
   docker cp "$cid:/opt/ai-arena/runtime/debian-packages.txt" "$output/debian-packages.txt"
-  docker export "$cid" | gzip -n -1 > "$output/rootfs.tar.gz.part"
+  docker export "$cid" | gzip -n -6 > "$output/rootfs.tar.gz.part"
 fi
 mv "$output/rootfs.tar.gz.part" "$output/rootfs.tar.gz"
 (cd "$output" && sha256sum rootfs.tar.gz > rootfs.tar.gz.sha256)

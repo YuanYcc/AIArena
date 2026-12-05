@@ -12,12 +12,12 @@
 | Windows 编译与安装包结构 | Go 启动器交叉编译为 Windows x86-64 GUI PE 文件。NSIS 生成含启动器、卸载器、许可证、Linux 来宾和运行依赖清单的 EXE。7-Zip 校验安装包完整性通过，提取的来宾镜像 SHA-256 与构建输出一致 |
 | 隔离参数 | 现有 Docker 启动参数检查通过，仍要求 gVisor、无网络、只读文件系统、非特权用户和资源配额。使用包内 runsc 尝试在本 Linux Cloud 启动最小沙箱时，sentry 在创建环回网络阶段退出，该项未通过 |
 
-本地构建产物约 512 MiB，使用 NSIS 3.08、Go 1.27.4、Debian 13 来宾及 Ubuntu 24.04 编译容器。构建脚本输出包级校验文件及 Debian 依赖版本清单。第三方组件的许可证保留于来宾文件系统，相关源码可按软件包版本在 Debian Sources、Ubuntu Launchpad 和 gVisor 项目查询。
+本地构建产物约 480 MiB，使用 NSIS 3.08、Go 1.27.4、Debian 13 来宾及 Ubuntu 24.04 编译容器。构建脚本输出包级校验文件及 Debian 依赖版本清单。第三方组件的许可证保留于来宾文件系统，相关源码可按软件包版本在 Debian Sources、Ubuntu Launchpad 和 gVisor 项目查询。
 
 本地安装包 SHA-256
 
 ```text
-7d1dfc92d9360a52ee5e0d1ef1ea169e6528540272b6b6bce448dcd01f23698b
+62549be40cc4dbff5e4f6b5073a48f1576554ac8391c51c63ecb848a99f60024
 ```
 
 ## 待验证

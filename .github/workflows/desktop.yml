@@ -27,9 +27,56 @@ jobs:
           --health-timeout 5s
           --health-retries 12
     steps:
+      - name: Detect repository object format
+        id: object-format
+        shell: bash
+        run: |
+          if [[ ${#GITHUB_SHA} -eq 64 ]]; then echo 'sha256=true' >> "$GITHUB_OUTPUT"; fi
       - uses: actions/checkout@v4
+        if: steps.object-format.outputs.sha256 != 'true'
         with:
           persist-credentials: false
+      - name: Read SHA-256 source tree using the GitHub Git API
+        if: steps.object-format.outputs.sha256 == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python - <<'PYTHON'
+          from base64 import b64decode
+          from concurrent.futures import ThreadPoolExecutor
+          import json
+          import os
+          from pathlib import Path, PurePosixPath
+          from urllib.request import Request, urlopen
+
+          base = os.environ["GITHUB_API_URL"] + "/repos/" + os.environ["GITHUB_REPOSITORY"]
+          headers = {"Authorization": "Bearer " + os.environ["GH_TOKEN"],
+                     "Accept": "application/vnd.github+json"}
+
+          def read(path):
+              with urlopen(Request(base + "/" + path, headers=headers), timeout=30) as response:
+                  return json.load(response)
+
+          revision = read("git/commits/" + os.environ["GITHUB_SHA"])
+          tree = read("git/trees/" + revision["tree"]["sha"] + "?recursive=1")
+          if tree.get("truncated"):
+              raise RuntimeError("GitHub returned an incomplete source tree")
+
+          def checkout(entry):
+              path = PurePosixPath(entry["path"])
+              if path.is_absolute() or ".." in path.parts or entry["mode"] not in ("100644", "100755"):
+                  raise RuntimeError("Unexpected path or file type in source tree")
+              blob = read("git/blobs/" + entry["sha"])
+              if blob["encoding"] != "base64":
+                  raise RuntimeError("Unexpected Git blob encoding")
+              file = Path(path)
+              file.parent.mkdir(parents=True, exist_ok=True)
+              file.write_bytes(b64decode(blob["content"]))
+              file.chmod(int(entry["mode"][-3:], 8))
+
+          with ThreadPoolExecutor(max_workers=6) as workers:
+              list(workers.map(checkout, (x for x in tree["tree"] if x["type"] == "blob")))
+          PYTHON
       - uses: actions/setup-node@v4
         with:
           node-version: '22.22.0'
