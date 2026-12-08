@@ -1,8 +1,0 @@
-# 沿用原 Compose，并显式配置规则审批模式。
-services:
-  api:
-    environment:
-      ARENA_RULE_APPROVAL: ${ARENA_RULE_APPROVAL:-single}
-  scheduler:
-    environment:
-      ARENA_RULE_APPROVAL: ${ARENA_RULE_APPROVAL:-single}
