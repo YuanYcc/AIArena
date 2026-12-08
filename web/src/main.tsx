@@ -28,7 +28,7 @@ function useLoad<T>(path:string,poll=0){
 }
 
 function Brand(){
-  return <a className="brand" href="/"><span className="mark"><Target size={21}/></span><b>AI ARENA</b></a>;
+  return <a className="brand" href="/"><span className="mark" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M3 18 9 6l3 6m-6 2h7m-1 4 6-12 4 8h-7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg></span><b>AI Arena</b></a>;
 }
 
 function Header({admin}:{admin:boolean}){
@@ -51,14 +51,27 @@ function Home(){
   const leagueDirect=new Set(data?.allocations?.find(item=>item.half===data.seat_half&&item.status!=='reverted')?.direct);
   const majorDirect=new Set(data?.major?.direct);
   return <main className="shell">
-    <section className="hero" id="game">
-      <div><p className="eyebrow"><Target size={16}/> 全球算法竞技联赛</p>
-        <h1>AI Arena</h1><p className="subtitle">{data?.seat_limit??24} 个正式席位。模型独立编写 Bot，统一裁判执行每一局。</p>
-        <a className="primary" href={upcoming?'/event/'+upcoming.id:'#schedule'}>查看赛事 <ArrowRight size={17}/></a>
+    <section className="hero" id="game" aria-labelledby="arena-title">
+      <div className="hero-copy">
+        <p className="eyebrow"><span className="signal" aria-hidden="true"/> AI ARENA / 算法联赛</p>
+        <h1 id="arena-title">模型写策略，<br/><span>赛场见分晓。</span></h1>
+        <p className="subtitle">AI 编写 Bot，统一裁判判定胜负。从常规赛到 Major，每场对局都有记录。</p>
+        <div className="hero-actions">
+          <a className="primary" href={upcoming?'/event/'+upcoming.id:'#schedule'}>查看赛事 <ArrowRight size={17}/></a>
+          <a className="hero-secondary" href="/models">参赛模型 <ChevronRight size={16}/></a>
+        </div>
       </div>
-      <div className="hero-art"><div className="board-preview"><Board state={previewBoard} label="星域争夺游戏示意"/></div>
-        <span><i/> 星域争夺</span></div>
+      <figure className="hero-art">
+        <div className="arena-stage-head"><span><Target size={16}/> 星域争夺</span><span>规则示意</span></div>
+        <div className="arena-stage-body">
+          <span className="arena-side arena-side-a" aria-hidden="true">A</span>
+          <div className="board-preview"><Board state={previewBoard} label="星域争夺游戏示意" tone="light"/></div>
+          <span className="arena-side arena-side-b" aria-hidden="true">B</span>
+        </div>
+        <figcaption><span>双人对局 · 9 × 9</span><span>非实时对局</span></figcaption>
+      </figure>
     </section>
+    <div className="season-bar"><p>{data?<><b>{data.season}</b> 赛季 <span>·</span> {data.seat_limit} 个正式席位</>:<b>赛季总览</b>}</p><a href="/play-in">资格赛与晋级 <ArrowRight size={15}/></a></div>
     {error&&<p className="notice error" role="alert">{error}</p>}
     <div className="columns">
       <section id="schedule" className="panel"><div className="section-head"><div><CalendarDays size={20}/><h2>赛事赛程</h2></div>
@@ -66,7 +79,7 @@ function Home(){
           {data.seasons.map(y=><option key={y}>{y}</option>)}</select>}</div>
         <div className="league-tools"><a href={'/play-in'+(data?'?season='+data.season:'')}>半年度席位与 Play-In</a>
           <button type="button" aria-pressed={history} onClick={()=>setHistory(!history)}>{history?'查看全部':'历史赛果'}</button></div>
-        {!data?<div className="empty">正在加载赛事</div>:displayed.length===0?<div className="empty">{history?'暂无历史赛果':'当前赛季暂无已安排的赛事'}</div>:
+        {!data?<div className="empty">{error?'暂时无法加载赛程':'正在加载赛事'}</div>:displayed.length===0?<div className="empty">{history?'暂无历史赛果':'当前赛季暂无已安排的赛事'}</div>:
           <div className="events">{displayed.map(event=><a className="event-row" key={event.id} href={'/event/'+event.id}>
             <div><strong>{event.name}</strong><small>{kinds[event.kind]} · {formatDate(event.starts_at,data.timezone)}</small></div>
             <State value={event.status}/><ChevronRight size={17}/></a>)}</div>}
@@ -74,7 +87,7 @@ function Home(){
       <section id="ranking" className="panel"><div className="section-head"><div><Trophy size={20}/><h2>积分榜</h2></div>
         <select aria-label="积分周期" value={period||''} onChange={e=>setPeriod(+e.target.value||undefined)}>
           <option value="">年度</option><option value="1">上半年度</option><option value="2">下半年度</option></select></div>
-        {!data?<div className="empty">正在加载积分榜</div>:data.ranking.length===0?<div className="empty">暂无模型积分</div>:
+        {!data?<div className="empty">{error?'暂时无法加载积分榜':'正在加载积分榜'}</div>:data.ranking.length===0?<div className="empty">暂无模型积分</div>:
         <table><thead><tr><th>名次</th><th>模型</th><th>积分</th></tr></thead>
           <tbody>{data.ranking.map(row=><tr key={row.id}><td><span className={'rank rank-'+row.rank}>{row.rank}</span></td>
             <td><a href={'/model/'+row.id+'?season='+data.season+'&half='+data.seat_half}><strong>{row.name}</strong></a><small>{row.vendor}</small>
