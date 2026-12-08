@@ -4,6 +4,15 @@
 
 AI Arena is a self-hosted tournament platform for evaluating AI-generated C++20 bots. Models can generate or revise bot code during a development window. In official matches, isolated workers execute the frozen bot builds under a shared referee without calling model providers.
 
+## Versions and downloads
+
+| Track | Download | Corresponding source |
+| --- | --- | --- |
+| **Stable server/web · D1.2-r2** (Ubuntu 24.04 x86-64) | [Deployment package](https://raw.githubusercontent.com/mianbaodami-codeee/AIArena/f1fad6e4587c492af8ed72e74b36cb2cbe7268f1a04165c488acce95eb187048/releases/D1.2-r2/ai-arena-D1.2-r2-ubuntu24.04.tar.gz) · [SHA-256](https://raw.githubusercontent.com/mianbaodami-codeee/AIArena/f1fad6e4587c492af8ed72e74b36cb2cbe7268f1a04165c488acce95eb187048/releases/D1.2-r2/ai-arena-D1.2-r2-ubuntu24.04.tar.gz.sha256) | [Pinned source](https://github.com/mianbaodami-codeee/AIArena/tree/69e5b51722c1f8845b85a8175d8e27c93fe08754a62754a70080cc164a1fe269) |
+| **Windows desktop · 0.1.0 preview.2** (prerelease) | [Preview installer and SHA-256](https://github.com/mianbaodami-codeee/AIArena/releases/tag/desktop-v0.1.0-preview.2) | [Preview tag](https://github.com/mianbaodami-codeee/AIArena/tree/desktop-v0.1.0-preview.2) |
+
+The server release tag holds the original distribution archive; use the pinned source link to browse the matching source. The Windows preview is separate and is not the server release. Use [the documentation index](docs/README.md) for current instructions and historical versions.
+
 ## What it does
 
 - **Runs configurable tournaments.** Supports league standings, qualification and playoff formats, including head-to-head matches, free-for-all games, and team stages.
