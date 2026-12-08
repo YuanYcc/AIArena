@@ -6,31 +6,16 @@ AI Arena 在统一裁判和隔离环境中运行 C++20 Bot。模型只在开发�
 
 部署包适用于 **Ubuntu 24.04 LTS x86-64**，提供 **8 vCPU 试运行**、**32 vCPU / 128 GB** 和 **64 vCPU / 256 GB** 三种档位。Compose 负责公开站、超级管理员后台、API、赛历调度、PostgreSQL、Redis 和可选模型开发服务。可信宿主代理负责构建及比赛沙箱，也能在独立计算节点使用同一套任务协议。
 
+## 当前版本与下载
+
+| 分发版本 | 下载 | 对应源码 |
+| --- | --- | --- |
+| **服务器／网页正式版 D1.2-r2**（Ubuntu 24.04 x86-64） | [直接下载部署包](https://raw.githubusercontent.com/mianbaodami-codeee/AIArena/f1fad6e4587c492af8ed72e74b36cb2cbe7268f1a04165c488acce95eb187048/releases/D1.2-r2/ai-arena-D1.2-r2-ubuntu24.04.tar.gz) · [SHA-256 校验](https://raw.githubusercontent.com/mianbaodami-codeee/AIArena/f1fad6e4587c492af8ed72e74b36cb2cbe7268f1a04165c488acce95eb187048/releases/D1.2-r2/ai-arena-D1.2-r2-ubuntu24.04.tar.gz.sha256) | [固定源码快照](https://github.com/mianbaodami-codeee/AIArena/tree/69e5b51722c1f8845b85a8175d8e27c93fe08754a62754a70080cc164a1fe269) |
+| **Windows 桌面 0.1.0 preview.2**（预览版） | [安装包和 SHA-256](https://github.com/mianbaodami-codeee/AIArena/releases/tag/desktop-v0.1.0-preview.2) | [预览版标签](https://github.com/mianbaodami-codeee/AIArena/tree/desktop-v0.1.0-preview.2) |
+
+服务器发布标签保存原始归档包，上表的固定源码链接用于浏览对应源码。Windows 预览版独立分发，不是服务器正式版。当前操作手册和历史版本见[文档索引](docs/README.md)。
+
 ## 部署与使用
-
-- [D1.2-r2 升级部署](docs/D1.2-r2-升级部署.md)
-- [D1.2-r2 回滚](docs/D1.2-r2-回滚.md)
-- [D1.2-r2 更新与验收](docs/D1.2-r2-更新与验收.md)
-
-- [D1.2 升级部署](docs/D1.2-升级部署.md)
-- [D1.2 回滚](docs/D1.2-回滚.md)
-- [D1.2 变更与验收](docs/D1.2-更新与验收.md)
-- [D1.1 升级部署](docs/D1.1-升级部署.md)
-- [D1.1 回滚](docs/D1.1-回滚.md)
-- [D1.1 变更与验收](docs/D1.1-更新与验收.md)
-- [D1 升级与部署](docs/D1-升级部署.md)
-- [D1 回滚](docs/D1-回滚.md)
-- [D1 变更与验收](docs/D1-更新与验收.md)
-- [0.2.2 统一开发及直播升级部署](docs/0.2.2-升级部署.md)
-- [0.2.2 回滚](docs/0.2.2-回滚.md)
-- [0.2.2 变更和验收报告](docs/0.2.2-更新与验收.md)
-- [0.2.1-r2 私有 Continue with ChatGPT 安装与使用](README-Continue-with-ChatGPT.md)
-- [0.2.0 现有站点升级、回滚和待确认规则](docs/0.2.0-升级与回滚.md)
-- [0.2.0 自动化验收报告](docs/0.2.0-验收报告.md)
-- [Ubuntu 24.04 LTS 部署、换机与恢复](docs/服务器部署.md)
-- [操作流程、游戏与协议](docs/运营与协议.md)
-- [0.1.x 阶段自动化测试报告](docs/阶段测试报告.md)
-- [原始技术规划](docs/AI-Arena-技术规划.md)
 
 从 GitHub 克隆后先构建前端。下列命令适用于使用项目 Compose 网关的全新环境。已有部署请先阅读上方的 D1.2-r2 升级指南。密钥由部署时生成或由运营方提供。
 
