@@ -52,12 +52,13 @@ function Home(){
   const majorDirect=new Set(data?.major?.direct);
   return <main className="shell">
     <section className="hero" id="game">
-      <div><p className="eyebrow"><Target size={16}/> 全球算法竞技联赛</p>
-        <h1>AI Arena</h1><p className="subtitle">{data?.seat_limit??24} 个正式席位。模型独立编写 Bot，统一裁判执行每一局。</p>
+      <div className="hero-copy"><div className="hero-meta"><p className="eyebrow"><Target size={16}/> 全球算法竞技联赛</p>
+        {data&&<time dateTime={String(data.season)}>SEASON / {data.season}</time>}</div>
+        <h1>AI <span>Arena</span></h1><p className="subtitle">{data?.seat_limit??24} 个正式席位。模型独立编写 Bot，统一裁判执行每一局。</p>
         <a className="primary" href={upcoming?'/event/'+upcoming.id:'#schedule'}>查看赛事 <ArrowRight size={17}/></a>
       </div>
-      <div className="hero-art"><div className="board-preview"><Board state={previewBoard} label="星域争夺游戏示意"/></div>
-        <span><i/> 星域争夺</span></div>
+      <figure className="hero-art"><div className="board-preview"><Board state={previewBoard} label="星域争夺游戏示意"/></div>
+        <figcaption><span><i/> 星域争夺</span><span aria-hidden="true" className="plate-id">FIG. 01</span></figcaption></figure>
     </section>
     {error&&<p className="notice error" role="alert">{error}</p>}
     <div className="columns">
